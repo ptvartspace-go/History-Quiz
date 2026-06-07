@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歴史クイズ — Kiara's Study Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #1a1410;
+    --paper:     #fdf6e3;
+    --cream:     #f5ead0;
+    --red:       #c0392b;
+    --gold:      #b8860b;
+    --gold-lt:   #e6c96e;
+    --correct:   #2e6b3e;
+    --wrong:     #a02020;
+    --grey:      #7a6e5f;
+    --border:    #c9b99a;
+    --shadow:    rgba(90,60,20,0.13);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 28px 20px 22px;
+    text-align: center;
+    position: relative;
+    border-bottom: 4px solid var(--gold);
+  }
+  header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 3px;
+    background: var(--gold-lt);
+    margin: 10px auto 0;
+    border-radius: 2px;
+  }
+  header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.2rem, 5vw, 1.7rem);
+    letter-spacing: .08em;
+    font-weight: 700;
+  }
+  header p {
+    margin-top: 6px;
+    font-size: .82rem;
+    color: var(--gold-lt);
+    letter-spacing: .05em;
+  }
+
+  /* ── SECTION TABS ── */
+  .tab-bar {
+    display: flex;
+    overflow-x: auto;
+    background: var(--cream);
+    border-bottom: 2px solid var(--border);
+    padding: 0 12px;
+    gap: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: .78rem;
+    font-weight: 700;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: var(--grey);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: color .2s, border-color .2s;
+    white-space: nowrap;
+    margin-bottom: -2px;
+  }
+  .tab-btn.active {
+    color: var(--red);
+    border-bottom-color: var(--red);
+  }
+
+  /* ── SECTION PANELS ── */
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  .section-header {
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+  }
+  .section-header h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(.95rem, 4vw, 1.15rem);
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .section-header .chapter {
+    font-size: .73rem;
+    color: var(--grey);
+    margin-bottom: 4px;
+    letter-spacing: .04em;
+  }
+  .section-header .gakushuu {
+    margin-top: 8px;
+    font-size: .8rem;
+    color: var(--grey);
+    border-left: 3px solid var(--gold);
+    padding-left: 10px;
+    line-height: 1.5;
+  }
+
+  /* ── FLOATING HUD ── */
+  .float-hud {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 100;
+    background: var(--ink);
+    border-top: 2px solid var(--gold);
+    padding: 8px 16px 10px;
+    box-shadow: 0 -4px 18px rgba(0,0,0,0.22);
+    display: none; /* shown per active section via JS */
+  }
+  .float-hud.visible { display: block; }
+
+  .hud-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .hud-label {
+    font-size: .72rem;
+    color: #b0a080;
+    letter-spacing: .03em;
+  }
+  .hud-score {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--gold-lt);
+    letter-spacing: .04em;
+  }
+  .hud-pct {
+    font-size: .72rem;
+    color: #b0a080;
+  }
+  .hud-bar-bg {
+    height: 6px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .hud-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--red));
+    border-radius: 3px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  /* body padding so last card isn't hidden behind HUD */
+  body { padding-bottom: 72px; }
+
+  /* ── QUESTION CARDS ── */
+  .questions-list {
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .q-card {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px var(--shadow);
+    transition: box-shadow .2s;
+  }
+  .q-card.answered { box-shadow: none; }
+
+  .q-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid var(--cream);
+  }
+  .q-num {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    background: var(--ink);
+    color: var(--gold-lt);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .75rem;
+    font-weight: 700;
+    font-family: 'Noto Serif JP', serif;
+  }
+  .q-text {
+    font-size: clamp(.85rem, 3.5vw, .95rem);
+    line-height: 1.7;
+    flex: 1;
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  /* ── OPTIONS ── */
+  .options {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    background: var(--paper);
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: clamp(.8rem, 3.2vw, .88rem);
+    color: var(--ink);
+    line-height: 1.5;
+    transition: background .15s, border-color .15s, transform .1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt-btn:active { transform: scale(.98); }
+  .opt-btn:disabled { cursor: default; }
+
+  .opt-label {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .7rem;
+    font-weight: 700;
+    color: var(--grey);
+    transition: background .15s, border-color .15s, color .15s;
+  }
+
+  .opt-btn:not(:disabled):hover {
+    background: var(--cream);
+    border-color: var(--gold);
+  }
+  .opt-btn:not(:disabled):hover .opt-label {
+    background: var(--gold-lt);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+
+  /* correct / wrong states */
+  .opt-btn.correct {
+    background: #eaf5ed;
+    border-color: var(--correct);
+  }
+  .opt-btn.correct .opt-label {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+  .opt-btn.wrong {
+    background: #fdecea;
+    border-color: var(--wrong);
+  }
+  .opt-btn.wrong .opt-label {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+  .opt-btn.reveal {
+    background: #eaf5ed;
+    border-color: var(--correct);
+    opacity: .75;
+  }
+  .opt-btn.reveal .opt-label {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    display: none;
+    margin: 0 12px 12px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: .8rem;
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok {
+    background: #eaf5ed;
+    color: var(--correct);
+    border-left: 3px solid var(--correct);
+  }
+  .feedback.ng {
+    background: #fdecea;
+    color: var(--wrong);
+    border-left: 3px solid var(--wrong);
+  }
+
+  /* ── RESULTS PANEL ── */
+  .results-panel {
+    display: none;
+    margin: 20px 16px;
+    padding: 24px 20px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .results-panel.show { display: block; }
+  .results-panel h3 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    color: var(--gold-lt);
+    margin-bottom: 10px;
+  }
+  .results-score {
+    font-size: 2.8rem;
+    font-weight: 700;
+    font-family: 'Noto Serif JP', serif;
+    color: var(--gold-lt);
+    line-height: 1;
+  }
+  .results-sub {
+    margin-top: 6px;
+    font-size: .82rem;
+    color: #b0a090;
+  }
+  .retry-btn {
+    margin-top: 18px;
+    padding: 10px 28px;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 6px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: .88rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .04em;
+  }
+  .retry-btn:hover { background: var(--gold-lt); }
+
+  /* ── DECORATIVE DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 20px;
+    margin: 4px 0;
+  }
+  .divider span { flex: 1; height: 1px; background: var(--border); }
+  .divider i { font-size: .65rem; color: var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>歴史クイズ</h1>
+  <p>Kiara's Study Tool — 江戸・清</p>
+</header>
+
+<!-- FLOATING HUD (shared, one per active section) -->
+<div class="float-hud visible" id="floatHud">
+  <div class="hud-row">
+    <span class="hud-label" id="hud-section-name">セクション１</span>
+    <span class="hud-score">正解：<span id="hud-score">0</span> ／ <span id="hud-total">14</span></span>
+    <span class="hud-pct"><span id="hud-label">0 / 14 問</span>　<span id="hud-pct">0%</span></span>
+  </div>
+  <div class="hud-bar-bg"><div class="hud-bar-fill" id="hud-fill"></div></div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar" id="tabBar">
+  <button class="tab-btn active" onclick="switchTab(0)">① 江戸社会とアジア</button>
+  <button class="tab-btn" onclick="switchTab(1)">② 清の繁栄とアジア</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 1 — 江戸社会とアジア (Q1–Q14)
+     ══════════════════════════════════════════ -->
+<div class="section-panel active" id="section0">
+
+  <div class="section-header">
+    <div class="chapter">2部2章 ｜ 教科書 p.18–20</div>
+    <h2>アジアのなかの江戸社会</h2>
+    <div class="gakushuu">学習課題：江戸時代の日本は、アジアやヨーロッパとどのように結びついていたのだろうか。</div>
+  </div>
+
+
+
+  <div class="questions-list" id="questions0"></div>
+  <div class="results-panel" id="results0">
+    <h3>セクション１ 完了！</h3>
+    <div class="results-score" id="res0-score"></div>
+    <div class="results-sub" id="res0-sub"></div>
+    <button class="retry-btn" onclick="resetSection(0)">もう一度チャレンジ</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 2 — 清の繁栄とアジア (Q1–Q22)
+     ══════════════════════════════════════════ -->
+<div class="section-panel" id="section1">
+
+  <div class="section-header">
+    <div class="chapter">2部2章 ｜ 教科書 p.21–22</div>
+    <h2>清の繁栄と結びつくアジア</h2>
+    <div class="gakushuu">学習課題：18世紀の清は、アジアやヨーロッパとどのように結びついていたのだろうか。</div>
+  </div>
+
+
+
+  <div class="questions-list" id="questions1"></div>
+  <div class="results-panel" id="results1">
+    <h3>セクション２ 完了！</h3>
+    <div class="results-score" id="res1-score"></div>
+    <div class="results-sub" id="res1-sub"></div>
+    <button class="retry-btn" onclick="resetSection(1)">もう一度チャレンジ</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  QUIZ DATA
+// ═══════════════════════════════════════════════════
+
+const SECTIONS = [
+
+  // ── SECTION 1: 江戸社会とアジア ────────────────
+  {
+    questions: [
+      {
+        q: '①　戦乱の時代を経た17世紀の日本で開かれた幕府はどれか。',
+        options: ['江戸幕府', '室町幕府', '鎌倉幕府', '奈良幕府'],
+        answer: 0,
+        hint: '徳川将軍家を頂点とする幕府です。'
+      },
+      {
+        q: '②　将軍と大名が主従関係を結ぶ政治体制を何というか。',
+        options: ['幕藩体制', '律令体制', '封建体制', '朝廷体制'],
+        answer: 0,
+        hint: '幕府と藩を合わせた言葉です。'
+      },
+      {
+        q: '③　江戸時代、キリスト教を布教しないオランダ・中国との交易が許された場所はどこか。',
+        options: ['長崎', '大阪', '江戸', '京都'],
+        answer: 0,
+        hint: '九州にある幕府の直轄地です。'
+      },
+      {
+        q: '④　長崎の出島に収容されて交易を許された外国はどこか。',
+        options: ['オランダ', 'ポルトガル', 'スペイン', 'イギリス'],
+        answer: 0,
+        hint: 'キリスト教を布教しない、ヨーロッパの国です。'
+      },
+      {
+        q: '⑤　長崎の唐人屋敷に収容されて交易を許された国はどこか。',
+        options: ['中国', '朝鮮', 'ベトナム', 'インド'],
+        answer: 0,
+        hint: '日本語では「唐」と書くことが多い隣国です。'
+      },
+      {
+        q: '⑥　朝鮮との国交・貿易の窓口となった藩はどこか。',
+        options: ['対馬藩', '薩摩藩', '松前藩', '長州藩'],
+        answer: 0,
+        hint: '朝鮮半島に近い離島の藩です。'
+      },
+      {
+        q: '⑦　江戸時代に朝鮮から12回来日した公式外交使節を何というか。',
+        options: ['朝鮮通信使', '遣唐使', '琉球使節', '蝦夷使節'],
+        answer: 0,
+        hint: '「信」の字が入る使節団です。'
+      },
+      {
+        q: '⑧　琉球王国との交易を主導した藩はどこか。',
+        options: ['薩摩藩', '対馬藩', '松前藩', '長崎藩'],
+        answer: 0,
+        hint: '九州南部の藩で、琉球に侵攻しました。'
+      },
+      {
+        q: '⑨　アイヌ民族との交易の窓口となった藩はどこか。',
+        options: ['松前藩', '薩摩藩', '対馬藩', '仙台藩'],
+        answer: 0,
+        hint: '北海道（蝦夷地）にある藩です。'
+      },
+      {
+        q: '⑩　江戸時代、農村で綿花や紅花のように販売目的で栽培された作物を何というか。',
+        options: ['商品作物', '食料作物', '換金稲', '特別作物'],
+        answer: 0,
+        hint: '売ることを目的に作られた作物です。'
+      },
+      {
+        q: '⑪　18世紀以降、庶民が読み書き・計算を学んだ教育の場を何というか。',
+        options: ['寺子屋', '藩校', '私塾', '国学所'],
+        answer: 0,
+        hint: '寺を拠点にした子ども向けの学校です。'
+      },
+      {
+        q: '⑫　江戸時代、武士が儒学を中心に学んだ各藩の学校を何というか。',
+        options: ['藩校', '寺子屋', '私塾', '蘭学所'],
+        answer: 0,
+        hint: '「藩」という字が入る武士向けの学校です。'
+      },
+      {
+        q: '⑬　18世紀半ば以降、日本独自の価値観を再発見しようとした学問を何というか。',
+        options: ['国学', '蘭学', '儒学', '朱子学'],
+        answer: 0,
+        hint: '「国」の字が入り、日本を見つめ直す学問です。'
+      },
+      {
+        q: '⑭　欧米諸国に対応するため、オランダ語を通じて西洋の科学技術を学んだ学問を何というか。',
+        options: ['蘭学', '国学', '儒学', '洋学'],
+        answer: 0,
+        hint: '「蘭」はオランダのことです。'
+      },
+    ]
+  },
+
+  // ── SECTION 2: 清の繁栄とアジア ────────────────
+  {
+    questions: [
+      {
+        q: '①　17世紀前半、中国東北部で満州人が建てた王朝はどれか。',
+        options: ['清', '明', '元', '漢'],
+        answer: 0,
+        hint: '1644年に明が滅ぶと北京を都にした王朝です。'
+      },
+      {
+        q: '②　清を建国したのはどの民族か。',
+        options: ['満州人', '漢人', 'モンゴル人', 'チベット人'],
+        answer: 0,
+        hint: '中国東北部（満州地方）を出身地とする民族です。'
+      },
+      {
+        q: '③　旧明領すべてを支配下に置き、清の中国王朝としての地位を確立した皇帝はだれか。',
+        options: ['康熙帝', '乾隆帝', '雍正帝', '順治帝'],
+        answer: 0,
+        hint: '「康熙」という元号をもつ皇帝です。'
+      },
+      {
+        q: '④　チベットや東トルキスタン（新疆）にまで支配地を広げた皇帝はだれか。',
+        options: ['乾隆帝', '康熙帝', '雍正帝', '道光帝'],
+        answer: 0,
+        hint: '「乾隆」という元号をもつ皇帝です。'
+      },
+      {
+        q: '⑤　清が皇帝を頂点として行った政治体制を何というか。',
+        options: ['中央集権政治', '藩閥政治', '幕藩体制', '冊封政治'],
+        answer: 0,
+        hint: '権力を中央（皇帝）に集中させた体制です。'
+      },
+      {
+        q: '⑥　17世紀半ば、台湾の鄭氏への対応として清が行った、人々の海上進出・貿易を禁止した政策を何というか。',
+        options: ['海禁政策', '互市貿易', '冊封政策', '鎖国政策'],
+        answer: 0,
+        hint: '「海」を「禁」じる政策です。'
+      },
+      {
+        q: '⑦　17世紀半ば、清が海禁政策をとった原因となった台湾の海上武装勢力はどれか。',
+        options: ['鄭氏', '琉球王国', '倭寇', '後金'],
+        answer: 0,
+        hint: '1683年に清に降伏した台湾の勢力です。'
+      },
+      {
+        q: '⑧　清が1683年以降、4港に海関を置いて民間の海外貿易を公認した制度を何というか。',
+        options: ['互市貿易', '海禁政策', '朝貢貿易', '倭館貿易'],
+        answer: 0,
+        hint: '「互い」に「市」を開く貿易です。'
+      },
+      {
+        q: '⑨　互市貿易の海関が置かれた4港のうち、最も南にある港はどこか。',
+        options: ['広州', '上海', '寧波', '厦門'],
+        answer: 0,
+        hint: '1757年にヨーロッパ船の入航が限定された港です。'
+      },
+      {
+        q: '⑩　互市貿易の海関が置かれた4港のうち、揚子江の河口に近い港はどこか。',
+        options: ['上海', '広州', '厦門', '寧波'],
+        answer: 0,
+        hint: '現代でも中国最大の都市の一つです。'
+      },
+      {
+        q: '⑪　互市貿易の海関が置かれた4港のうち、福建省にある港はどこか。',
+        options: ['厦門', '広州', '上海', '寧波'],
+        answer: 0,
+        hint: '台湾と向かい合う場所にある港です。'
+      },
+      {
+        q: '⑫　互市貿易の海関が置かれた4港のうち、浙江省にある港はどこか。',
+        options: ['寧波', '上海', '厦門', '広州'],
+        answer: 0,
+        hint: '上海の南にある歴史ある港です。'
+      },
+      {
+        q: '⑬　清の主要輸出品のうち、絹糸の原料となる繊維製品はどれか。',
+        options: ['糸（生糸）', '綿製品', '陶磁器', '茶'],
+        answer: 0,
+        hint: '蚕（かいこ）からとれる繊維です。'
+      },
+      {
+        q: '⑭　清の代表的な輸出品で、ヨーロッパで「シノワズリ」ブームを生んだものはどれか。',
+        options: ['陶磁器', '茶', '生糸', '綿製品'],
+        answer: 0,
+        hint: '焼き物・磁器です。'
+      },
+      {
+        q: '⑮　清の輸出品の対価として大量に流入し、清の経済を支えた国際通貨はどれか。',
+        options: ['銀', '金', '銅', '絹'],
+        answer: 0,
+        hint: '江戸時代の日本でも重要な通貨でした。'
+      },
+      {
+        q: '⑯　清が日本（長崎）との貿易で輸入した鉱物はどれか。',
+        options: ['銅', '銀', '鉄', '金'],
+        answer: 0,
+        hint: '銀が枯渇した清が日本から代わりに輸入したものです。'
+      },
+      {
+        q: '⑰　清が日本（長崎）との貿易で銅とともに輸入したものはどれか。',
+        options: ['海産物（俵物）', '木綿', '陶磁器', '米'],
+        answer: 0,
+        hint: '昆布・干しあわびなど海の幸です。'
+      },
+      {
+        q: '⑱　清の交易の発展と人口急増により、東南アジアを中心に形成された中国系移民のネットワークを何というか。',
+        options: ['華僑社会', '藩社会', '倭館社会', '冊封社会'],
+        answer: 0,
+        hint: '「華」は中国、「僑」は海外在住者を意味します。'
+      },
+      {
+        q: '⑲　1757年、清はヨーロッパ諸国の来航をある港に限定した。その港はどこか。',
+        options: ['広州', '上海', '寧波', '厦門'],
+        answer: 0,
+        hint: '互市貿易の4港の一つで、中国最南部にある港です。'
+      },
+      {
+        q: '⑳　18世紀後半、清からの輸出が急増し、銀の供給源となったイギリスへの輸出品はどれか。',
+        options: ['茶', '陶磁器', '生糸', '綿製品'],
+        answer: 0,
+        hint: 'イギリス人の生活を変えた飲み物です。'
+      },
+      {
+        q: '㉑　朝鮮・琉球などが清に定期的に贈り物を持参して礼を尽くした外交関係を何というか。',
+        options: ['朝貢', '互市', '冊封', '倭寇'],
+        answer: 0,
+        hint: '皇帝に「貢ぎ物（みつぎもの）」を「朝」廷に持参することです。'
+      },
+      {
+        q: '㉒　東・東南アジアで清を中心として形成された、朝貢と互市貿易を組み合わせた国際秩序を何というか。',
+        options: ['冊封体制', '幕藩体制', '海禁体制', '朱印船体制'],
+        answer: 0,
+        hint: '清が周辺国を「冊封」することで成り立つ秩序です。'
+      },
+    ]
+  }
+
+]; // end SECTIONS
+
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+const state = SECTIONS.map(s => ({
+  answered: new Array(s.questions.length).fill(false),
+  correct:  new Array(s.questions.length).fill(false),
+}));
+
+// ═══════════════════════════════════════════════════
+//  BUILD QUESTIONS
+// ═══════════════════════════════════════════════════
+function buildSection(sIdx) {
+  const sec = SECTIONS[sIdx];
+  const container = document.getElementById(`questions${sIdx}`);
+  container.innerHTML = '';
+
+  sec.questions.forEach((q, qIdx) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `card-${sIdx}-${qIdx}`;
+
+    // Shuffle options but track correct one
+    const indices = q.options.map((_, i) => i);
+    const shuffled = [...indices].sort(() => Math.random() - .5);
+    const correctShuffledIdx = shuffled.indexOf(q.answer);
+
+    const labels = ['Ａ', 'Ｂ', 'Ｃ', 'Ｄ'];
+
+    let optsHTML = shuffled.map((origIdx, si) => `
+      <button class="opt-btn" data-s="${sIdx}" data-q="${qIdx}" data-orig="${origIdx}" data-si="${si}"
+        onclick="handleAnswer(${sIdx},${qIdx},${origIdx},${correctShuffledIdx === si})">
+        <span class="opt-label">${labels[si]}</span>
+        <span>${q.options[origIdx]}</span>
+      </button>`).join('');
+
+    card.innerHTML = `
+      <div class="q-head">
+        <div class="q-num">${qIdx + 1}</div>
+        <div class="q-text">${q.q}</div>
+      </div>
+      <div class="options" id="opts-${sIdx}-${qIdx}">${optsHTML}</div>
+      <div class="feedback" id="fb-${sIdx}-${qIdx}"></div>`;
+
+    container.appendChild(card);
+  });
+
+  updateProgress(sIdx);
+}
+
+// ═══════════════════════════════════════════════════
+//  HANDLE ANSWER
+// ═══════════════════════════════════════════════════
+function handleAnswer(sIdx, qIdx, origIdx, isCorrect) {
+  if (state[sIdx].answered[qIdx]) return;
+  state[sIdx].answered[qIdx] = true;
+  state[sIdx].correct[qIdx] = isCorrect;
+
+  const optsEl = document.getElementById(`opts-${sIdx}-${qIdx}`);
+  const fbEl   = document.getElementById(`fb-${sIdx}-${qIdx}`);
+  const card   = document.getElementById(`card-${sIdx}-${qIdx}`);
+  const q      = SECTIONS[sIdx].questions[qIdx];
+  const buttons = optsEl.querySelectorAll('.opt-btn');
+
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    const btnOrig = parseInt(btn.dataset.orig);
+    if (btnOrig === q.answer) {
+      btn.classList.add(isCorrect && btnOrig === origIdx ? 'correct' : 'reveal');
+    } else if (btnOrig === origIdx && !isCorrect) {
+      btn.classList.add('wrong');
+    }
+  });
+
+  fbEl.className = 'feedback show ' + (isCorrect ? 'ok' : 'ng');
+  fbEl.textContent = isCorrect
+    ? `✓ 正解！ 「${q.options[q.answer]}」`
+    : `✗ 不正解。正解は「${q.options[q.answer]}」です。ヒント：${q.hint}`;
+
+  card.classList.add('answered');
+  updateProgress(sIdx);
+  checkCompletion(sIdx);
+}
+
+// ═══════════════════════════════════════════════════
+//  PROGRESS + SCORE
+// ═══════════════════════════════════════════════════
+function updateProgress(sIdx) {
+  const total = SECTIONS[sIdx].questions.length;
+  const done  = state[sIdx].answered.filter(Boolean).length;
+  const score = state[sIdx].correct.filter(Boolean).length;
+  const pct   = Math.round(done / total * 100);
+
+  // Only update HUD if this section is currently active
+  if (sIdx === currentTab) {
+    document.getElementById('hud-label').textContent = `${done} / ${total} 問`;
+    document.getElementById('hud-pct').textContent   = `${pct}%`;
+    document.getElementById('hud-fill').style.width  = pct + '%';
+    document.getElementById('hud-score').textContent = score;
+    document.getElementById('hud-total').textContent = total;
+  }
+}
+
+function checkCompletion(sIdx) {
+  const total = SECTIONS[sIdx].questions.length;
+  const done  = state[sIdx].answered.filter(Boolean).length;
+  if (done < total) return;
+
+  const score   = state[sIdx].correct.filter(Boolean).length;
+  const pct     = Math.round(score / total * 100);
+  const resEl   = document.getElementById(`results${sIdx}`);
+  const emoji   = pct === 100 ? '🌸 満点！' : pct >= 70 ? '👍 よくできました！' : '📖 もう一度チャレンジ！';
+
+  document.getElementById(`res${sIdx}-score`).textContent = `${score} ／ ${total}`;
+  document.getElementById(`res${sIdx}-sub`).textContent   = `正答率 ${pct}%　${emoji}`;
+  resEl.classList.add('show');
+  resEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ═══════════════════════════════════════════════════
+//  RESET
+// ═══════════════════════════════════════════════════
+function resetSection(sIdx) {
+  const total = SECTIONS[sIdx].questions.length;
+  state[sIdx].answered = new Array(total).fill(false);
+  state[sIdx].correct  = new Array(total).fill(false);
+  document.getElementById(`results${sIdx}`).classList.remove('show');
+  buildSection(sIdx);
+}
+
+// ═══════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════
+function switchTab(idx) {
+  currentTab = idx;
+  document.querySelectorAll('.section-panel').forEach((p, i) => {
+    p.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  const names = ['セクション１', 'セクション２'];
+  document.getElementById('hud-section-name').textContent = names[idx] || `セクション${idx + 1}`;
+  updateProgress(idx);
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+let currentTab = 0;
+SECTIONS.forEach((_, i) => buildSection(i));
+updateProgress(0); // seed HUD for section 0 on load
+</script>
+</body>
+</html>
