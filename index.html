@@ -369,6 +369,51 @@
   }
   .retry-btn:hover { background: var(--gold-lt); }
 
+  /* ── SHUFFLE BUTTON ── */
+  .section-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 8px 16px 0;
+    gap: 8px;
+  }
+  .shuffle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    background: var(--paper);
+    color: var(--grey);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: .75rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .03em;
+    transition: background .15s, border-color .15s, color .15s, transform .1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .shuffle-btn:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--gold-lt);
+  }
+  .shuffle-btn:active { transform: scale(.96); }
+  .shuffle-btn .shuffle-icon {
+    font-size: .85rem;
+    display: inline-block;
+    transition: transform .35s ease;
+  }
+  .shuffle-btn.spinning .shuffle-icon {
+    transform: rotate(360deg);
+  }
+  .shuffle-btn.active-shuffle {
+    background: var(--ink);
+    border-color: var(--gold);
+    color: var(--gold-lt);
+  }
+
   /* ── DECORATIVE DIVIDER ── */
   .divider {
     display: flex;
@@ -414,6 +459,11 @@
     <h2>アジアのなかの江戸社会</h2>
     <div class="gakushuu">学習課題：江戸時代の日本は、アジアやヨーロッパとどのように結びついていたのだろうか。</div>
   </div>
+  <div class="section-controls">
+    <button class="shuffle-btn" id="shuffle-btn-0" onclick="toggleShuffle(0)">
+      <span class="shuffle-icon">⇄</span> 順番をランダムに
+    </button>
+  </div>
 
 
 
@@ -435,6 +485,11 @@
     <div class="chapter">2部2章 ｜ 教科書 p.21–22</div>
     <h2>清の繁栄と結びつくアジア</h2>
     <div class="gakushuu">学習課題：18世紀の清は、アジアやヨーロッパとどのように結びついていたのだろうか。</div>
+  </div>
+  <div class="section-controls">
+    <button class="shuffle-btn" id="shuffle-btn-1" onclick="toggleShuffle(1)">
+      <span class="shuffle-icon">⇄</span> 順番をランダムに
+    </button>
   </div>
 
 
@@ -689,8 +744,10 @@ const SECTIONS = [
 //  STATE
 // ═══════════════════════════════════════════════════
 const state = SECTIONS.map(s => ({
-  answered: new Array(s.questions.length).fill(false),
-  correct:  new Array(s.questions.length).fill(false),
+  answered:      new Array(s.questions.length).fill(false),
+  correct:       new Array(s.questions.length).fill(false),
+  shuffleActive: false,
+  order:         s.questions.map((_, i) => i), // current display order (indices into SECTIONS[n].questions)
 }));
 
 // ═══════════════════════════════════════════════════
@@ -701,16 +758,16 @@ function buildSection(sIdx) {
   const container = document.getElementById(`questions${sIdx}`);
   container.innerHTML = '';
 
-  sec.questions.forEach((q, qIdx) => {
+  state[sIdx].order.forEach((qIdx, displayPos) => {
+    const q = sec.questions[qIdx];
     const card = document.createElement('div');
-    card.className = 'q-card';
+    card.className = 'q-card' + (state[sIdx].answered[qIdx] ? ' answered' : '');
     card.id = `card-${sIdx}-${qIdx}`;
 
-    // Shuffle options but track correct one
+    // Shuffle answer options
     const indices = q.options.map((_, i) => i);
     const shuffled = [...indices].sort(() => Math.random() - .5);
     const correctShuffledIdx = shuffled.indexOf(q.answer);
-
     const labels = ['Ａ', 'Ｂ', 'Ｃ', 'Ｄ'];
 
     let optsHTML = shuffled.map((origIdx, si) => `
@@ -722,16 +779,43 @@ function buildSection(sIdx) {
 
     card.innerHTML = `
       <div class="q-head">
-        <div class="q-num">${qIdx + 1}</div>
+        <div class="q-num">${displayPos + 1}</div>
         <div class="q-text">${q.q}</div>
       </div>
       <div class="options" id="opts-${sIdx}-${qIdx}">${optsHTML}</div>
       <div class="feedback" id="fb-${sIdx}-${qIdx}"></div>`;
 
     container.appendChild(card);
+
+    // If already answered, re-apply visual state
+    if (state[sIdx].answered[qIdx]) {
+      restoreAnsweredState(sIdx, qIdx);
+    }
   });
 
   updateProgress(sIdx);
+}
+
+function restoreAnsweredState(sIdx, qIdx) {
+  const q       = SECTIONS[sIdx].questions[qIdx];
+  const optsEl  = document.getElementById(`opts-${sIdx}-${qIdx}`);
+  const fbEl    = document.getElementById(`fb-${sIdx}-${qIdx}`);
+  const isCorrect = state[sIdx].correct[qIdx];
+
+  if (!optsEl) return;
+  const buttons = optsEl.querySelectorAll('.opt-btn');
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    const btnOrig = parseInt(btn.dataset.orig);
+    if (btnOrig === q.answer) {
+      btn.classList.add('reveal');
+    }
+  });
+
+  fbEl.className = 'feedback show ' + (isCorrect ? 'ok' : 'ng');
+  fbEl.textContent = isCorrect
+    ? `✓ 正解！ 「${q.options[q.answer]}」`
+    : `✗ 不正解。正解は「${q.options[q.answer]}」です。ヒント：${q.hint}`;
 }
 
 // ═══════════════════════════════════════════════════
@@ -804,13 +888,56 @@ function checkCompletion(sIdx) {
 }
 
 // ═══════════════════════════════════════════════════
-//  RESET
+//  SHUFFLE TOGGLE
 // ═══════════════════════════════════════════════════
-function resetSection(sIdx) {
+function toggleShuffle(sIdx) {
+  const btn = document.getElementById(`shuffle-btn-${sIdx}`);
+  const icon = btn.querySelector('.shuffle-icon');
+
+  state[sIdx].shuffleActive = !state[sIdx].shuffleActive;
+
+  if (state[sIdx].shuffleActive) {
+    // Fisher-Yates shuffle of order array
+    const arr = state[sIdx].order;
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    btn.classList.add('active-shuffle');
+    btn.innerHTML = `<span class="shuffle-icon">⇄</span> ランダム中`;
+  } else {
+    // Restore original order
+    state[sIdx].order = SECTIONS[sIdx].questions.map((_, i) => i);
+    btn.classList.remove('active-shuffle');
+    btn.innerHTML = `<span class="shuffle-icon">⇄</span> 順番をランダムに`;
+  }
+
+  // Spin the icon briefly
+  btn.querySelector('.shuffle-icon').classList.add('spinning');
+  setTimeout(() => btn.querySelector('.shuffle-icon').classList.remove('spinning'), 380);
+
+  // Reset answers and rebuild with new order
   const total = SECTIONS[sIdx].questions.length;
   state[sIdx].answered = new Array(total).fill(false);
   state[sIdx].correct  = new Array(total).fill(false);
   document.getElementById(`results${sIdx}`).classList.remove('show');
+  buildSection(sIdx);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════════
+//  RESET
+// ═══════════════════════════════════════════════════
+function resetSection(sIdx) {
+  const total = SECTIONS[sIdx].questions.length;
+  state[sIdx].answered      = new Array(total).fill(false);
+  state[sIdx].correct       = new Array(total).fill(false);
+  state[sIdx].shuffleActive = false;
+  state[sIdx].order         = SECTIONS[sIdx].questions.map((_, i) => i);
+  document.getElementById(`results${sIdx}`).classList.remove('show');
+  const btn = document.getElementById(`shuffle-btn-${sIdx}`);
+  btn.classList.remove('active-shuffle');
+  btn.innerHTML = `<span class="shuffle-icon">⇄</span> 順番をランダムに`;
   buildSection(sIdx);
 }
 
