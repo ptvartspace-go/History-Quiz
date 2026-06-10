@@ -61,25 +61,61 @@
     letter-spacing: .05em;
   }
 
-  /* ── SECTION TABS ── */
-  .tab-bar {
+  /* ── TWO-LEVEL NAV ── */
+
+  /* Row 1: chapter pills */
+  .chapter-bar {
+    display: flex;
+    overflow-x: auto;
+    background: var(--ink);
+    padding: 8px 12px 0;
+    gap: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-bottom: 2px solid var(--gold);
+  }
+  .chapter-bar::-webkit-scrollbar { display: none; }
+
+  .chapter-btn {
+    flex-shrink: 0;
+    font-family: 'Noto Serif JP', serif;
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 7px 16px 9px;
+    border: none;
+    background: transparent;
+    color: #8a7a60;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    margin-bottom: -2px;
+    letter-spacing: .04em;
+    transition: color .2s, border-color .2s;
+  }
+  .chapter-btn.active {
+    color: var(--gold-lt);
+    border-bottom-color: var(--gold);
+  }
+
+  /* Row 2: section tabs within active chapter */
+  .section-bar {
     display: flex;
     overflow-x: auto;
     background: var(--cream);
     border-bottom: 2px solid var(--border);
-    padding: 0 12px;
-    gap: 4px;
+    padding: 0 10px;
+    gap: 2px;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
-  .tab-bar::-webkit-scrollbar { display: none; }
+  .section-bar::-webkit-scrollbar { display: none; }
 
   .tab-btn {
     flex-shrink: 0;
     font-family: 'Noto Sans JP', sans-serif;
-    font-size: .78rem;
+    font-size: .75rem;
     font-weight: 700;
-    padding: 10px 14px;
+    padding: 9px 12px;
     border: none;
     background: transparent;
     color: var(--grey);
@@ -93,6 +129,7 @@
     color: var(--red);
     border-bottom-color: var(--red);
   }
+  .tab-btn.hidden { display: none; }
 
   /* ── SECTION PANELS ── */
   .section-panel { display: none; }
@@ -443,11 +480,23 @@
   <div class="hud-bar-bg"><div class="hud-bar-fill" id="hud-fill"></div></div>
 </div>
 
-<!-- TAB BAR -->
-<div class="tab-bar" id="tabBar">
-  <button class="tab-btn active" onclick="switchTab(0)">① 江戸社会とアジア</button>
-  <button class="tab-btn" onclick="switchTab(1)">② 清の繁栄とアジア</button>
-  <button class="tab-btn" onclick="switchTab(2)">③ アジア・アメリカとヨーロッパ</button>
+<!-- CHAPTER BAR (level 1) -->
+<div class="chapter-bar" id="chapterBar">
+  <button class="chapter-btn active" onclick="switchChapter(0)">2部2章　江戸時代の日本と結びつく世界</button>
+  <button class="chapter-btn" onclick="switchChapter(1)">2部3章　欧米で生まれる国民国家</button>
+</div>
+
+<!-- SECTION TAB BAR (level 2) -->
+<div class="section-bar" id="sectionBar">
+  <!-- 2部2章 tabs: data-chapter="0" -->
+  <button class="tab-btn active" data-chapter="0" onclick="switchTab(0)">① 江戸社会とアジア</button>
+  <button class="tab-btn" data-chapter="0" onclick="switchTab(1)">② 清の繁栄とアジア</button>
+  <button class="tab-btn" data-chapter="0" onclick="switchTab(2)">③ アジア・アメリカとヨーロッパ</button>
+  <!-- 2部3章 tabs: data-chapter="1" -->
+  <button class="tab-btn hidden" data-chapter="1" onclick="switchTab(3)">① イギリスの革命とアメリカの独立</button>
+  <button class="tab-btn hidden" data-chapter="1" onclick="switchTab(4)">② フランス革命</button>
+  <button class="tab-btn hidden" data-chapter="1" onclick="switchTab(5)">③ 革命の拡大と国民意識</button>
+  <button class="tab-btn hidden" data-chapter="1" onclick="switchTab(6)">④ 1848年〜近代ヨーロッパの転換点</button>
 </div>
 
 <!-- ══════════════════════════════════════════
@@ -526,6 +575,106 @@
     <div class="results-score" id="res2-score"></div>
     <div class="results-sub" id="res2-sub"></div>
     <button class="retry-btn" onclick="resetSection(2)">もう一度チャレンジ</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 4 — イギリスの革命とアメリカの独立 (Q1–Q19)  [2部3章-1]
+     ══════════════════════════════════════════ -->
+<div class="section-panel" id="section3">
+
+  <div class="section-header">
+    <div class="chapter">教科書 p.29–30</div>
+    <h2>イギリスの革命とアメリカの独立</h2>
+    <div class="gakushuu">学習課題：イギリスの革命とアメリカの独立戦争によって、どのような政治体制が生まれたのだろうか。</div>
+  </div>
+  <div class="section-controls">
+    <button class="shuffle-btn" id="shuffle-btn-3" onclick="toggleShuffle(3)">
+      <span class="shuffle-icon">⇄</span> 順番をランダムに
+    </button>
+  </div>
+
+  <div class="questions-list" id="questions3"></div>
+  <div class="results-panel" id="results3">
+    <h3>2部3章 ① 完了！</h3>
+    <div class="results-score" id="res3-score"></div>
+    <div class="results-sub" id="res3-sub"></div>
+    <button class="retry-btn" onclick="resetSection(3)">もう一度チャレンジ</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 5 — フランス革命 (Q1–Q17)  [2部3章-2]
+     ══════════════════════════════════════════ -->
+<div class="section-panel" id="section4">
+
+  <div class="section-header">
+    <div class="chapter">教科書 p.31–32</div>
+    <h2>フランス革命〜ヨーロッパ近代の幕開け</h2>
+    <div class="gakushuu">学習課題：革命によって、フランスの政治と社会はどのように変化したのだろうか。</div>
+  </div>
+  <div class="section-controls">
+    <button class="shuffle-btn" id="shuffle-btn-4" onclick="toggleShuffle(4)">
+      <span class="shuffle-icon">⇄</span> 順番をランダムに
+    </button>
+  </div>
+
+  <div class="questions-list" id="questions4"></div>
+  <div class="results-panel" id="results4">
+    <h3>2部3章 ② 完了！</h3>
+    <div class="results-score" id="res4-score"></div>
+    <div class="results-sub" id="res4-sub"></div>
+    <button class="retry-btn" onclick="resetSection(4)">もう一度チャレンジ</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 6 — 革命の拡大と国民意識の芽生え (Q1–Q15)  [2部3章-3]
+     ══════════════════════════════════════════ -->
+<div class="section-panel" id="section5">
+
+  <div class="section-header">
+    <div class="chapter">教科書 p.35–36</div>
+    <h2>革命の拡大と国民意識の芽生え</h2>
+    <div class="gakushuu">学習課題：フランス革命は、当時のヨーロッパやラテンアメリカの政治にどのような影響を与えたのだろうか。</div>
+  </div>
+  <div class="section-controls">
+    <button class="shuffle-btn" id="shuffle-btn-5" onclick="toggleShuffle(5)">
+      <span class="shuffle-icon">⇄</span> 順番をランダムに
+    </button>
+  </div>
+
+  <div class="questions-list" id="questions5"></div>
+  <div class="results-panel" id="results5">
+    <h3>2部3章 ③ 完了！</h3>
+    <div class="results-score" id="res5-score"></div>
+    <div class="results-sub" id="res5-sub"></div>
+    <button class="retry-btn" onclick="resetSection(5)">もう一度チャレンジ</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECTION 7 — 1848年〜近代ヨーロッパの転換点 (Q1–Q16)  [2部3章-4]
+     ══════════════════════════════════════════ -->
+<div class="section-panel" id="section6">
+
+  <div class="section-header">
+    <div class="chapter">教科書 p.37–38</div>
+    <h2>1848年〜近代ヨーロッパの転換点</h2>
+    <div class="gakushuu">学習課題：1848年を境に、ヨーロッパはどのような社会に変化していったのだろうか。</div>
+  </div>
+  <div class="section-controls">
+    <button class="shuffle-btn" id="shuffle-btn-6" onclick="toggleShuffle(6)">
+      <span class="shuffle-icon">⇄</span> 順番をランダムに
+    </button>
+  </div>
+
+  <div class="questions-list" id="questions6"></div>
+  <div class="results-panel" id="results6">
+    <h3>2部3章 ④ 完了！</h3>
+    <div class="results-score" id="res6-score"></div>
+    <div class="results-sub" id="res6-sub"></div>
+    <button class="retry-btn" onclick="resetSection(6)">もう一度チャレンジ</button>
   </div>
 </div>
 
@@ -894,6 +1043,432 @@ const SECTIONS = [
         hint: '植民地化によって先住民の社会と文化が破壊されたことが背景にあります。'
       },
     ]
+  },
+
+  // ── SECTION 4: イギリスの革命とアメリカの独立 [2部3章-1] ────────────────
+  {
+    questions: [
+      {
+        q: '①　1642〜49年、国王と議会の対立が深まり内戦に発展したイギリスの革命を何というか。',
+        options: ['ピューリタン革命', '名誉革命', 'フランス革命', 'アメリカ革命'],
+        answer: 0,
+        hint: 'プロテスタントの一派「ピューリタン」が主導した革命です。'
+      },
+      {
+        q: '②　ピューリタン革命で議会派を勝利に導き、専制君主政を廃して共和政を実現した指導者はだれか。',
+        options: ['クロムウェル', 'チャールズ一世', 'ジェームズ二世', 'ウィリアム三世'],
+        answer: 0,
+        hint: '護国卿として独裁的な統治を行った人物です。'
+      },
+      {
+        q: '③　1688〜89年、クロムウェルの死後に王政が復活したが再び国王が議会と対立したため、議会がオランダから新しい王を迎えた革命を何というか。',
+        options: ['名誉革命', 'ピューリタン革命', 'フランス革命', '七月革命'],
+        answer: 0,
+        hint: '流血なく達成されたため「名誉」と呼ばれます。'
+      },
+      {
+        q: '④　名誉革命後に議会が制定した、議会の権限と市民の権利を定めた文書を何というか。',
+        options: ['権利の章典', '独立宣言', 'マグナ・カルタ', '人権宣言'],
+        answer: 0,
+        hint: '「章典」とは重要な文書・法典のことです。'
+      },
+      {
+        q: '⑤　権利の章典によって確立した、憲法に基づいて議会が国王の権力を制限する政治体制を何というか。',
+        options: ['立憲君主政', '共和政', '絶対王政', '民主政'],
+        answer: 0,
+        hint: '国王は「君臨すれども統治せず」という原則が生まれました。'
+      },
+      {
+        q: '⑥　イギリスが北アメリカ大陸の東海岸に建設した植民地の数はいくつか。',
+        options: ['13', '7', '10', '50'],
+        answer: 0,
+        hint: '後のアメリカ合衆国の星条旗の「縞」の数と同じです。'
+      },
+      {
+        q: '⑦　フランスがカナダからルイジアナに連なる植民地を築き、イギリスと抗争した地域はどこか。',
+        options: ['カナダ', 'フロリダ', 'テキサス', 'アラスカ'],
+        answer: 0,
+        hint: '現在もフランス語が公用語のケベック州がある国です。'
+      },
+      {
+        q: '⑧　イギリスが植民地での戦いに勝利したものの、膨大な戦費で苦しむ原因となった戦争はどれか。',
+        options: ['七年戦争', '三十年戦争', 'ナポレオン戦争', '百年戦争'],
+        answer: 0,
+        hint: '1756〜63年にヨーロッパ全土を巻き込んだ戦争です。'
+      },
+      {
+        q: '⑨　1773年、イギリス議会がアメリカ植民地に茶の独占販売権を与えた法律を何というか。',
+        options: ['茶法', '印紙法', '航海法', '穀物法'],
+        answer: 0,
+        hint: '植民地の人々が「代表なくして課税なし」と反発した原因の一つです。'
+      },
+      {
+        q: '⑩　茶法に抗議してアメリカの人々が起こした、東インド会社の船の茶を海へ投げ込んだ事件を何というか。',
+        options: ['ボストン茶会事件', 'レキシントンの戦い', 'バンカーヒルの戦い', 'ヨークタウンの戦い'],
+        answer: 0,
+        hint: '1773年、マサチューセッツ州の港で起きた事件です。'
+      },
+      {
+        q: '⑪　1776年、ジェファソンが起草し、「すべての人間は平等に創られた」と宣言した文書を何というか。',
+        options: ['独立宣言', '権利の章典', '合衆国憲法', '人権宣言'],
+        answer: 0,
+        hint: '7月4日に採択されたため、この日がアメリカの独立記念日です。'
+      },
+      {
+        q: '⑫　1787年に制定された、アメリカの統治の基本原則を定めた文書を何というか。',
+        options: ['合衆国憲法', '独立宣言', '権利の章典', 'ニューディール法'],
+        answer: 0,
+        hint: '世界最古の成文憲法とも言われます。'
+      },
+      {
+        q: '⑬　1789年に就任したアメリカ合衆国の初代大統領はだれか。',
+        options: ['ワシントン', 'ジェファソン', 'リンカーン', 'フランクリン'],
+        answer: 0,
+        hint: '1ドル紙幣に肖像が描かれている人物です。'
+      },
+      {
+        q: '⑭　合衆国憲法の特色として採用された、国王ではなく市民が主権をもつ政治体制を何というか。',
+        options: ['共和政', '立憲君主政', '絶対王政', '寡頭政'],
+        answer: 0,
+        hint: '世襲の君主を持たない政治体制です。'
+      },
+      {
+        q: '⑮　合衆国憲法で採用された、立法・司法・行政の権力を分散させる原則を何というか。',
+        options: ['三権分立制', '連邦制', '議院内閣制', '二院制'],
+        answer: 0,
+        hint: 'モンテスキューが理論化した権力分立の原則です。'
+      },
+      {
+        q: '⑯　17〜18世紀にイギリスやフランスで発展した、理性によって社会を改革しようとする新しい思想を何というか。',
+        options: ['啓蒙思想', '社会主義', '民族主義', '帝国主義'],
+        answer: 0,
+        hint: '「無知の闇を理性の光で照らす」という意味を持つ思想です。'
+      },
+      {
+        q: '⑰　社会契約説に基づいて市民の抵抗権を主張したイギリスの思想家はだれか。',
+        options: ['ロック', 'モンテスキュー', 'ルソー', 'ヴォルテール'],
+        answer: 0,
+        hint: '「統治二論」を著し、アメリカ独立宣言に影響を与えました。'
+      },
+      {
+        q: '⑱　権力の集中による専制を防ぐため三権分立論を説いたフランスの思想家はだれか。',
+        options: ['モンテスキュー', 'ロック', 'ルソー', 'ディドロ'],
+        answer: 0,
+        hint: '「法の精神」を著した思想家です。'
+      },
+      {
+        q: '⑲　人民主権と社会契約に基づく直接民主政を説いたフランスの思想家はだれか。',
+        options: ['ルソー', 'モンテスキュー', 'ロック', 'ヴォルテール'],
+        answer: 0,
+        hint: '「社会契約論」を著し、フランス革命に大きな影響を与えました。'
+      },
+    ]
+  },
+
+  // ── SECTION 5: フランス革命〜ヨーロッパ近代の幕開け [2部3章-2] ──────────
+  {
+    questions: [
+      {
+        q: '①　1789年、フランスの財政再建のため特権身分への課税を試みた国王はだれか。',
+        options: ['ルイ16世', 'ルイ14世', 'ナポレオン', 'シャルル10世'],
+        answer: 0,
+        hint: '後に処刑されたフランス王で、王妃はマリー・アントワネットです。'
+      },
+      {
+        q: '②　1789年、フランス国王が第一・第二・第三身分を集めて開催した身分制議会を何というか。',
+        options: ['三部会', '国民議会', '立法議会', '国民公会'],
+        answer: 0,
+        hint: '三つの身分が「部」として集まる会議です。'
+      },
+      {
+        q: '③　三部会で議決方式に反発した第三身分の議員が中心となり結成した、憲法制定を目指す議会を何というか。',
+        options: ['国民議会', '三部会', '立法議会', '国民公会'],
+        answer: 0,
+        hint: '「球戯場の誓い」で憲法制定まで解散しないことを誓いました。'
+      },
+      {
+        q: '④　1789年7月、パリの民衆が革命の象徴として武器を求めて襲撃した建物はどこか。',
+        options: ['バスティーユ監獄', 'ヴェルサイユ宮殿', 'ノートルダム大聖堂', 'ルーヴル宮殿'],
+        answer: 0,
+        hint: '政治犯が収容されていた監獄で、その襲撃がフランス革命の始まりとされています。'
+      },
+      {
+        q: '⑤　国民議会が採択した、個人の平等や国民主権をうたった宣言を何というか。',
+        options: ['人権宣言', '独立宣言', '権利の章典', 'マグナ・カルタ'],
+        answer: 0,
+        hint: '正式名称は「人および市民の権利宣言」です。'
+      },
+      {
+        q: '⑥　1791年に立憲君主政と制限選挙を柱とする憲法のもとで成立し、オーストリアに宣戦した議会を何というか。',
+        options: ['立法議会', '国民議会', '国民公会', '三部会'],
+        answer: 0,
+        hint: '「立法」という字の通り、法律を制定する議会です。'
+      },
+      {
+        q: '⑦　1792年、男子普通選挙によって成立し、共和政の樹立を宣言した議会を何というか。',
+        options: ['国民公会', '立法議会', '国民議会', '三部会'],
+        answer: 0,
+        hint: '国民全体の「公」の「会」議という意味です。'
+      },
+      {
+        q: '⑧　1792年に国民公会が宣言した、国王を持たない政治体制を何というか。',
+        options: ['共和政', '立憲君主政', '絶対王政', '帝政'],
+        answer: 0,
+        hint: 'この時の政権は「第一（　　）」と呼ばれます。'
+      },
+      {
+        q: '⑨　1793年、国王処刑と革命の波及を恐れたヨーロッパ諸国がフランスに対抗して結成した同盟を何というか。',
+        options: ['第1回対仏大同盟', '神聖同盟', '四国同盟', '三国同盟'],
+        answer: 0,
+        hint: '「対仏」とはフランスに対抗するという意味です。'
+      },
+      {
+        q: '⑩　国民公会で急進共和派を主導し、反対派を次々と処刑する恐怖政治を行った人物はだれか。',
+        options: ['ロベスピエール', 'ナポレオン', 'ダントン', 'ミラボー'],
+        answer: 0,
+        hint: '1794年に逆に逮捕・処刑された革命家です。'
+      },
+      {
+        q: '⑪　1795年、ロベスピエールの失脚後に新憲法のもとで成立した政府を何というか。',
+        options: ['総裁政府', '国民公会', '立法議会', '統領政府'],
+        answer: 0,
+        hint: '5人の「総裁」が行政を担当した政府です。'
+      },
+      {
+        q: '⑫　フランス革命が廃止した封建制度に代わって、基本的人権を平等にもつ個人を何と呼ぶか。',
+        options: ['市民', '農民', '貴族', '国民'],
+        answer: 0,
+        hint: '「市民社会」の担い手となる人々です。'
+      },
+      {
+        q: '⑬　フランス革命が理想とした、市民によって構成される社会を何というか。',
+        options: ['市民社会', '封建社会', '身分社会', '国民社会'],
+        answer: 0,
+        hint: '身分ではなく個人の権利に基づく社会です。'
+      },
+      {
+        q: '⑭　フランス革命によって、共通の法や制度のもとで国民の一体化を図る近代的な国家形態が成立した。これを何というか。',
+        options: ['国民国家', '都市国家', '帝国', '封建国家'],
+        answer: 0,
+        hint: '「国民」が主権をもつ「国家」という概念です。'
+      },
+      {
+        q: '⑮　フランス革命が世界に広めた普遍的理念のうち、国民が政治の主権を持つという原則を何というか。',
+        options: ['国民主権', '三権分立', '基本的人権', '社会契約'],
+        answer: 0,
+        hint: '「主権は国王ではなく国民にある」という考え方です。'
+      },
+      {
+        q: '⑯　フランス革命が世界に広めた「自由と（　　）」という普遍的理念の空欄に入る語はどれか。',
+        options: ['平等', '独立', '友愛', '繁栄'],
+        answer: 0,
+        hint: 'フランス革命のスローガン「自由・平等・友愛」の二番目の言葉です。'
+      },
+      {
+        q: '⑰　フランス革命が世界に広めた普遍的理念のうち、生命・財産・思想・言論の自由など個人が生まれながらにもつ権利を何というか。',
+        options: ['基本的人権', '国民主権', '三権分立', '社会契約権'],
+        answer: 0,
+        hint: '日本国憲法でも「侵すことのできない永久の権利」として保障されています。'
+      },
+    ]
+  },
+
+  // ── SECTION 6: 革命の拡大と国民意識の芽生え [2部3章-3] ──────────────────
+  {
+    questions: [
+      {
+        q: '①　1799年、エジプト遠征から戻り総裁政府を倒して第一統領となった人物はだれか。',
+        options: ['ナポレオン', 'ロベスピエール', 'ルイ16世', 'メッテルニヒ'],
+        answer: 0,
+        hint: '後にフランス皇帝となった軍人・政治家です。'
+      },
+      {
+        q: '②　ナポレオンが総裁政府を倒して打ち立てた政府を何というか。',
+        options: ['統領政府', '総裁政府', '国民公会', '立法議会'],
+        answer: 0,
+        hint: '「第一統領」として内政改革を断行した政府です。'
+      },
+      {
+        q: '③　ナポレオンが制定した、所有権の確定など革命の成果を明文化した民法典を何というか。',
+        options: ['ナポレオン法典', '人権宣言', '合衆国憲法', '権利の章典'],
+        answer: 0,
+        hint: '後に日本の民法にも大きな影響を与えた法典です。'
+      },
+      {
+        q: '④　1804年、ナポレオンが国民投票によって就いた地位に基づく政体を何というか。',
+        options: ['第一帝政', '第一共和政', '統領政府', '立憲君主政'],
+        answer: 0,
+        hint: 'ナポレオンが「皇帝」となったことで成立した政体です。'
+      },
+      {
+        q: '⑤　1806年、ナポレオンが消滅させた、中欧のドイツ系諸邦からなる帝国を何というか。',
+        options: ['神聖ローマ帝国', 'オーストリア帝国', 'プロイセン王国', 'ロシア帝国'],
+        answer: 0,
+        hint: '962年から続いた帝国で、ナポレオンによって解体されました。'
+      },
+      {
+        q: '⑥　ナポレオンが大陸封鎖令でイギリスと経済封鎖を行ったが、それを破って遠征した国はどこか。',
+        options: ['ロシア', 'オーストリア', 'プロイセン', 'スペイン'],
+        answer: 0,
+        hint: '1812年のこの国への遠征失敗がナポレオン没落の転機となりました。'
+      },
+      {
+        q: '⑦　ナポレオンがイギリスに対して発した、経済封鎖のための命令を何というか。',
+        options: ['大陸封鎖令', 'ベルリン勅令', '通商禁止令', '海上封鎖令'],
+        answer: 0,
+        hint: 'ヨーロッパ大陸諸国にイギリスとの貿易を禁じた命令です。'
+      },
+      {
+        q: '⑧　ナポレオンの支配への抵抗から、プロイセンなどで新たに芽生え始めたものは何か。',
+        options: ['国民意識', '啓蒙思想', '社会主義', '帝国主義'],
+        answer: 0,
+        hint: '自国の独自性や一体性を自覚する意識で、ナショナリズムとも呼ばれます。'
+      },
+      {
+        q: '⑨　ナポレオン失脚後のウィーン会議でヨーロッパ諸国をまとめ、会議を主導したオーストリアの外相はだれか。',
+        options: ['メッテルニヒ', 'タレーラン', 'ビスマルク', 'カブール'],
+        answer: 0,
+        hint: '「ウィーン体制」の立役者で、自由主義・ナショナリズムを抑圧しました。'
+      },
+      {
+        q: '⑩　1814〜15年、ナポレオン失脚後にフランス革命以降の変化に対処するためヨーロッパ諸国代表が開いた会議を何というか。',
+        options: ['ウィーン会議', 'パリ会議', 'ベルリン会議', 'ウェストファリア会議'],
+        answer: 0,
+        hint: 'オーストリアの首都で開かれた国際会議です。'
+      },
+      {
+        q: '⑪　ウィーン会議が採用した、革命前の君主に正統な支配権を認めるという原則を何というか。',
+        options: ['正統主義', '民族主義', '自由主義', '帝国主義'],
+        answer: 0,
+        hint: '「正統な」王朝の支配権を回復するという考え方です。'
+      },
+      {
+        q: '⑫　自由主義運動とナショナリズム運動を抑えることを目的に、オーストリア・プロイセン・ロシア・イギリスの間で結ばれた同盟を何というか。',
+        options: ['四国同盟', '神聖同盟', '三国同盟', '対仏大同盟'],
+        answer: 0,
+        hint: '四つの国が結んだ同盟で、後にフランスも加わり五国同盟となりました。'
+      },
+      {
+        q: '⑬　ウィーン会議の結果成立した、復古的で反動的な国際秩序を何というか。',
+        options: ['ウィーン体制', '神聖同盟体制', 'ナポレオン体制', 'メッテルニヒ体制'],
+        answer: 0,
+        hint: '会議が開かれた都市の名前がそのまま体制名になっています。'
+      },
+      {
+        q: '⑭　ラテンアメリカ独立運動の中心となった、植民地生まれの白人を何というか。',
+        options: ['クリオーリョ', 'メスティーソ', 'ムラート', 'ガウチョ'],
+        answer: 0,
+        hint: 'スペイン語で「土地生まれ」を意味し、封建的大農場を所有していました。'
+      },
+      {
+        q: '⑮　1825年までに大半のラテンアメリカ植民地の独立を達成した独立運動の指導者の一人はだれか。',
+        options: ['シモン＝ボリバル', 'サン＝マルティン', 'トゥサン＝ルーヴェルテュール', 'ミゲル＝イダルゴ'],
+        answer: 0,
+        hint: '「解放者」と呼ばれ、ベネズエラ出身の独立運動指導者です。'
+      },
+    ]
+  },
+
+  // ── SECTION 7: 1848年〜近代ヨーロッパの転換点 [2部3章-4] ────────────────
+  {
+    questions: [
+      {
+        q: '①　1830年、フランスで王政が反動化し民衆蜂起により国王が追放された革命を何というか。',
+        options: ['七月革命', '二月革命', '三月革命', 'フランス革命'],
+        answer: 0,
+        hint: '1830年7月に起きた革命です。'
+      },
+      {
+        q: '②　七月革命後に新国王として迎えられ、七月王政を開始した人物はだれか。',
+        options: ['ルイ＝フィリップ', 'シャルル10世', 'ルイ18世', 'ナポレオン3世'],
+        answer: 0,
+        hint: '自由主義的な国王として即位しましたが、制限選挙制を継続しました。'
+      },
+      {
+        q: '③　七月王政期に本格化し、富裕な商工業者や金融業者と市民・労働者の対立を生んだ経済変革を何というか。',
+        options: ['産業革命', '商業革命', '農業革命', '市場革命'],
+        answer: 0,
+        hint: '機械制大工業の普及による生産体制の大変革です。'
+      },
+      {
+        q: '④　1848年2月、フランスで共和主義者と社会主義者の連合により勃発した革命を何というか。',
+        options: ['二月革命', '七月革命', '三月革命', '六月蜂起'],
+        answer: 0,
+        hint: '1848年2月に起き、第二共和政の成立につながりました。'
+      },
+      {
+        q: '⑤　二月革命で共和主義者と連合して革命を起こした勢力はどれか。',
+        options: ['社会主義者', '貴族', '聖職者', '王党派'],
+        answer: 0,
+        hint: '労働者階級の権利向上を目指す思想をもつ人々です。'
+      },
+      {
+        q: '⑥　1848年の二月革命の結果、フランスに成立した政体を何というか。',
+        options: ['第二共和政', '第一共和政', '第二帝政', '七月王政'],
+        answer: 0,
+        hint: '「第二」の「共和政」です。'
+      },
+      {
+        q: '⑦　二月革命がドイツ・オーストリアに波及し、ウィーンでメッテルニヒが亡命、ベルリンでも蜂起が起きた革命を何というか。',
+        options: ['三月革命', '七月革命', '二月革命', '諸国民の春'],
+        answer: 0,
+        hint: '1848年3月に中欧各地で起きた革命運動です。'
+      },
+      {
+        q: '⑧　三月革命後にドイツの統一と憲法制定について議論するために開かれた議会を何というか。',
+        options: ['フランクフルト国民議会', 'ベルリン国民議会', 'ウィーン議会', 'プロイセン議会'],
+        answer: 0,
+        hint: 'マイン川沿いの都市で開かれた、ドイツ初の全国的議会です。'
+      },
+      {
+        q: '⑨　1848年以降、それまで市民革命を主導してきたが、貴族など旧支配層と結んで国家と産業の発展を目指すようになった勢力はだれか。',
+        options: ['資本家', '農民', '労働者', '聖職者'],
+        answer: 0,
+        hint: '産業革命で富を蓄えた商工業者・金融業者です。'
+      },
+      {
+        q: '⑩　19世紀後半の政治を導いた、一つの民族が一つの国家をつくることを理想とする思想・運動を何というか。',
+        options: ['ナショナリズム', '社会主義', '自由主義', '帝国主義'],
+        answer: 0,
+        hint: '「民族主義」や「国民主義」とも訳されます。'
+      },
+      {
+        q: '⑪　ナショナリズムが理想とした、一つの民族（国民）が一つの国家をつくるという概念を何というか。',
+        options: ['国民国家', '帝国', '都市国家', '連邦国家'],
+        answer: 0,
+        hint: 'フランス革命以降に成立する近代的な国家形態です。'
+      },
+      {
+        q: '⑫　国民国家形成の過程で、国民として統合しようとする際に抑圧されることがあった人々を何というか。',
+        options: ['少数民族', '多数民族', '支配民族', '移民'],
+        answer: 0,
+        hint: '言語・宗教・文化が主流と異なる小集団です。'
+      },
+      {
+        q: '⑬　1852年、二月革命後の大統領選で当選したルイ＝ナポレオンが皇帝となって成立した政体を何というか。',
+        options: ['第二帝政', '第一帝政', '第二共和政', '第三共和政'],
+        answer: 0,
+        hint: 'ナポレオン1世の甥が皇帝となった政体です。'
+      },
+      {
+        q: '⑭　第二帝政の皇帝として即位し、積極的な海外進出を行ったフランスの君主はだれか。',
+        options: ['ナポレオン3世', 'ナポレオン1世', 'ルイ＝フィリップ', 'シャルル10世'],
+        answer: 0,
+        hint: 'ナポレオン1世の甥で、1852〜70年在位した皇帝です。'
+      },
+      {
+        q: '⑮　普仏戦争敗北後、1875年に共和国憲法が制定されてフランスに確立した政体を何というか。',
+        options: ['第三共和政', '第二共和政', '第二帝政', '七月王政'],
+        answer: 0,
+        hint: '1875年から1940年まで続いたフランスの政体です。'
+      },
+      {
+        q: '⑯　1870〜71年、ナポレオン3世の第二帝政を崩壊させた戦争を何というか。',
+        options: ['普仏（プロイセン＝フランス）戦争', 'クリミア戦争', 'イタリア統一戦争', '七年戦争'],
+        answer: 0,
+        hint: 'プロイセンとフランスの戦争で、ドイツ統一の契機ともなりました。'
+      },
+    ]
   }
 
 ]; // end SECTIONS
@@ -1100,18 +1675,55 @@ function resetSection(sIdx) {
 }
 
 // ═══════════════════════════════════════════════════
-//  TABS
+//  NAV — chapter → section mapping
 // ═══════════════════════════════════════════════════
+
+// Which section indices belong to each chapter
+const CHAPTERS = [
+  { name: '2部2章', sections: [0, 1, 2] },
+  { name: '2部3章', sections: [3, 4, 5, 6] },
+];
+
+// HUD labels per section
+const SECTION_NAMES = [
+  '2部2章 ①', '2部2章 ②', '2部2章 ③',
+  '2部3章 ①', '2部3章 ②', '2部3章 ③', '2部3章 ④',
+];
+
+function switchChapter(chIdx) {
+  // Update chapter button styles
+  document.querySelectorAll('.chapter-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === chIdx);
+  });
+
+  // Show/hide section tabs belonging to this chapter
+  const allTabBtns = document.querySelectorAll('.tab-btn');
+  allTabBtns.forEach(btn => {
+    const belongs = parseInt(btn.dataset.chapter) === chIdx;
+    btn.classList.toggle('hidden', !belongs);
+  });
+
+  // Switch to the first section of this chapter
+  const firstSection = CHAPTERS[chIdx].sections[0];
+  switchTab(firstSection);
+}
+
 function switchTab(idx) {
   currentTab = idx;
+
+  // Show correct section panel
   document.querySelectorAll('.section-panel').forEach((p, i) => {
     p.classList.toggle('active', i === idx);
   });
-  document.querySelectorAll('.tab-btn').forEach((b, i) => {
-    b.classList.toggle('active', i === idx);
+
+  // Highlight correct tab button
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const isThis = btn.getAttribute('onclick') === `switchTab(${idx})`;
+    btn.classList.toggle('active', isThis);
   });
-  const names = ['セクション１', 'セクション２', 'セクション３'];
-  document.getElementById('hud-section-name').textContent = names[idx] || `セクション${idx + 1}`;
+
+  // Update HUD
+  document.getElementById('hud-section-name').textContent = SECTION_NAMES[idx] || `セクション${idx + 1}`;
   updateProgress(idx);
 }
 
